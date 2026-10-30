@@ -1,0 +1,12 @@
+[Unit]
+Description=Lantern Hall health monitor
+After=lantern-hall.service
+
+[Service]
+Type=simple
+ExecStart=/opt/lantern-hall/deploy/monitor.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+node_modules/
+.node_modules.lock
+.vercel/
+screenshots/
+artifacts/
+attachments/
+logs/
+*.zip
+*.log
+.env
+.env.*
+
+# Preview logs and agent notes. Keep the auth flag.
+.grok/*
+!.grok/app-env.json
