@@ -1,85 +1,85 @@
 # Lantern Hall
 
-A local virtual tabletop for one table. The keeper and the players share a browser. There are no accounts. Dice, maps, fog, inventories, and the 3D walk stay in that browser.
+A local virtual tabletop for one table.
 
-Play is stored in `localStorage` under the key `lantern-hall-v1`. That key stores the campaign, the miniature library, and whether dice are muted. It does not store an account.
+The keeper and the players share a browser. There are no accounts. Dice, maps, fog of war, inventories, and the 3D walk all stay in that browser. Campaign data is stored in `localStorage` under the key `lantern-hall-v1` (campaign, miniature library, and mute flag). Nothing is written to a server database during normal play.
 
-## Requirements
+**This is a local / self-hosted tool.** Auth is off by default. Do not expose it on a public network without additional network controls or authentication.
 
-- Node.js 22 or newer. The Docker image and `deploy/install.sh` both use Node 22.
-- npm. The lockfile is `package-lock.json`.
+## Quick start
 
-Play does not need Postgres. `npm run build` runs `npm run db:migrate`, and that script skips when `DATABASE_URL` is unset.
-
-## Run it here
+Requirements: Node.js 22+ and npm.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-`npm run dev` listens on `0.0.0.0:8080`.
+Open `http://localhost:8080` (or the machine's IP if you want other devices on the same network to join).
 
-A production build of this checkout:
+Production build:
 
 ```bash
 npm run build
 bash deploy/run.sh
 ```
 
-`deploy/run.sh` with no flags serves the build on port 8080. If `node_modules` has no Vite binary yet, that script runs `npm ci` and `npm run build` first.
-
 ## Configuration
 
-Auth is off. The flag is `VITE_AUTH_ENABLED=false` in [`.grok/app-env.json`](.grok/app-env.json). `npm run dev`, `npm run build`, and `npm run preview` all start through `scripts/with-app-env.mjs`, which reads that file.
+Auth is intentionally disabled. The flag lives in [`.grok/app-env.json`](.grok/app-env.json):
 
-Only keys that start with `VITE_` are read. A variable already set in the environment wins over the file. If the file is missing, the wrapper applies no flag. The wrapper's own comment states that a missing file leaves auth on.
+```json
+{
+  "VITE_AUTH_ENABLED": "false"
+}
+```
 
-| Name | Where it is set | What the code does with it |
+`npm run dev`, `npm run build`, and `npm run preview` all load this file via `scripts/with-app-env.mjs`. Only `VITE_*` variables are exposed to the browser. There is no `.env` file in this repository — do not add one.
+
+| Variable | Default | Purpose |
 |---|---|---|
-| `VITE_AUTH_ENABLED` | `.grok/app-env.json`, or the environment | `"false"` in this repo. The browser bundle sees `VITE_` variables only. |
-| `HOST` | `deploy/run.sh`, Docker | Defaults to `0.0.0.0`. |
-| `PORT` | `deploy/run.sh`, Docker | Defaults to `8080`. |
-| `NODE_ENV` | Docker Compose | Set to `production` for the container. |
-| `DATABASE_URL` | Not set for play | `scripts/migrate.mjs` skips when it is unset. |
+| `VITE_AUTH_ENABLED` | `false` | Keeps auth off |
+| `HOST` | `0.0.0.0` | Bind address |
+| `PORT` | `8080` | Listen port |
+| `DATABASE_URL` | (unset) | Optional; migrations are skipped when missing |
 
-There is no `.env` file in this repo. Do not commit one.
+Full details: [docs/CONFIG.md](docs/CONFIG.md).
 
-More detail is in [docs/CONFIG.md](docs/CONFIG.md).
+## Deploy
 
-## Install on a server
-
-[deploy/README.md](deploy/README.md) is the server guide. Short form:
+See [deploy/README.md](deploy/README.md) for Docker and Ubuntu instructions.
 
 - Docker: `bash deploy/run.sh --docker`
-- Ubuntu, as root, from this checkout: `sudo bash deploy/install.sh`
+- Ubuntu (as root): `sudo bash deploy/install.sh`
 
-The Ubuntu script installs Node 22 if the system Node is missing or older, copies the app to `/opt/lantern-hall`, builds it, and starts `lantern-hall` plus `lantern-hall-monitor`. A cron job runs `deploy/rotate.sh` at 03:15.
+Play still stays in each browser. The server is only a static host.
 
-## Checks
+## Development
 
 ```bash
 npm run typecheck
 npm test
+npm run lint
 ```
 
-`npm test` runs `scripts/**/*.test.mjs` and then the tests under `src/lib`. The script exits non-zero if either half fails.
+## Project layout
 
-## Layout
-
-| Path | What it is |
+| Path | Purpose |
 |---|---|
-| `src/` | The table, the walk, and the rules. |
-| `public/icons/` | Portraits, objects, and the full-body figures. |
-| `deploy/` | Docker and Ubuntu install, run, monitor, and log rotation. |
-| `docs/CONFIG.md` | The flags above, and what is not stored on a server. |
-| `docs/lantern-hall-prompt.md` | The design notes this table was built from. |
-| `.grok/app-env.json` | The auth flag for local and self-hosted builds. |
+| `src/` | Table, walk, rules, and UI |
+| `public/icons/` | Portraits, objects, and full-body figures |
+| `deploy/` | Docker and Ubuntu install / run / monitor scripts |
+| `docs/` | Configuration and original design notes |
+| `.grok/app-env.json` | Auth flag for local and self-hosted builds |
 
-The npm package name in `package.json` is `app-builder-workspace`. The product name is Lantern Hall. Nothing in `deploy/` reads that package name.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md).
 
 ## License
 
 [Apache License 2.0](LICENSE). Copyright 2026 davisjw.
-
-Packages installed from npm keep their own licenses. They are not copied into this repo.
